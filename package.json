@@ -1,6 +1,6 @@
 {
   "name": "ob-bone",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Build fishbone timeline diagrams from local notes with Excalidraw-style editing and Excalidraw-compatible files.",
   "main": "main.js",
   "scripts": {
