@@ -1,7 +1,7 @@
 {
   "id": "ob-fishbone",
   "name": "Auto-Fishbone",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "minAppVersion": "1.5.0",
   "description": "Build fishbone timeline diagrams from local notes. Excalidraw-style editing, Excalidraw-compatible files, fully offline.",
   "author": "ob-bone contributor",
