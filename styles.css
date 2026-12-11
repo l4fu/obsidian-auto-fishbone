@@ -1,0 +1,1131 @@
+/* ob-bone / Auto-Fishbone — theme-aware styles */
+
+.ob-bone-view {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ob-bone-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex: 0 0 auto;
+}
+
+.ob-bone-toolbar button {
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ob-bone-toolbar button[draggable="true"] {
+  cursor: grab;
+}
+
+.ob-bone-toolbar button.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+  outline: 1px dashed var(--interactive-accent);
+}
+
+.ob-bone-toolbar-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.ob-bone-toolbar .is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.ob-bone-render-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.ob-bone-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+
+.ob-bone-stage {
+  flex: 1 1 auto;
+  overflow: hidden;
+  position: relative;
+  /* The entire stage is the editing surface. No default background: it stays
+   * transparent and inherits the Obsidian theme unless the user configures one. */
+  background: transparent;
+}
+
+.ob-bone-stage.ob-bone-interactive {
+  cursor: crosshair;
+}
+
+.ob-bone-stage.is-panning {
+  cursor: grabbing;
+}
+
+.ob-bone-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ob-bone-background-image {
+  position: absolute;
+  inset: 0;
+}
+
+.ob-bone-background-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--background-modifier-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.5;
+}
+
+.ob-bone-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: transparent;
+  transform-origin: 0 0;
+  z-index: 1;
+}
+
+.ob-bone-toolbar-sep {
+  color: var(--text-muted);
+  align-self: center;
+  padding: 0 2px;
+}
+
+.ob-bone-canvas-hint {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary-alt);
+}
+
+.ob-bone-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.ob-bone-nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* Let clicks fall through to the SVG shapes / stage; cards opt back in. */
+  pointer-events: none;
+}
+
+.ob-bone-card,
+.ob-bone-heading {
+  pointer-events: auto;
+}
+
+/* Fixed structure-start artwork: the embedded SVG fills the whole box; the
+   diagram name stays inside the artwork's own label region. */
+.ob-bone-heading {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  box-sizing: border-box;
+  z-index: 5;
+  cursor: default;
+}
+
+.ob-bone-heading-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ob-bone-heading-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.25;
+  /* The name sits on the logo's solid black fill; both colour and family are
+     user-configurable from the inspector via these CSS variables. */
+  color: var(--ob-bone-text, #fff);
+  font-family: var(--ob-bone-font, inherit);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.85);
+  pointer-events: none;
+  word-break: break-word;
+  overflow: hidden;
+}
+
+.ob-bone-heading-title {
+  font-size: 16px;
+  font-weight: 700;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.ob-bone-heading-sub {
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.92;
+  line-height: 1.2;
+  flex: 0 1 auto;
+  min-height: 0;
+  /* No line clamp: fitHeadingLabel() shrinks the font so the full text is
+     always visible inside the adjustable box instead of being cut off. */
+}
+
+.ob-bone-heading.is-selected {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.ob-bone-heading.is-editing .ob-bone-heading-label,
+.ob-bone-heading .is-editing {
+  pointer-events: auto;
+  cursor: text;
+}
+
+.ob-bone-heading .is-editing {
+  outline: 1px dashed rgba(255, 255, 255, 0.85);
+}
+
+/* Small date tick sitting just below the horizontal spine. */
+.ob-bone-spine-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-size: 10px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 1px 8px;
+  pointer-events: none;
+}
+
+/* ---- Fishbone length --------------------------------------------------
+   The slider only changes structural spacing / bone length in LayoutEngine.
+   Card dimensions and every font size stay exactly as defined below. */
+.ob-bone-spread-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.ob-bone-spread-label { color: var(--text-muted); font-size: 11px; }
+.ob-bone-spread-range {
+  width: 96px;
+  margin: 0;
+  accent-color: var(--interactive-accent);
+}
+.ob-bone-spread-value {
+  min-width: 38px;
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-bone-card {
+  position: absolute;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--ob-bone-bg, var(--background-primary));
+  border: 1px solid var(--ob-bone-accent, var(--background-modifier-border));
+  color: var(--ob-bone-text, var(--text-normal));
+  font-family: var(--ob-bone-font, inherit);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ob-bone-card.is-title {
+  background: var(--ob-bone-bg, var(--background-secondary));
+  border-width: 2px;
+  font-weight: 600;
+}
+
+/* Filter-condition card at the bone tip: emphasised and the bone connects to
+   the midpoint of its facing edge. */
+.ob-bone-card.is-filter {
+  border-width: 2px;
+  border-color: var(--ob-bone-accent, var(--interactive-accent));
+  padding-top: 15px;
+  background: var(--ob-bone-bg, var(--background-secondary));
+  /* The badge sits on the border, so it must not be clipped. The inner text
+     blocks still clamp their own lines. */
+  overflow: visible;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--ob-bone-accent, var(--interactive-accent)) 26%, transparent),
+    0 8px 20px rgba(0, 0, 0, 0.16);
+  font-weight: 600;
+}
+
+.ob-bone-filter-badge {
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  color: #fff;
+  background: var(--ob-bone-accent, var(--interactive-accent));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.ob-bone-card.is-filter .ob-bone-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.ob-bone-card.is-filter .ob-bone-card-summary {
+  font-size: 10.5px;
+  color: var(--ob-bone-text, var(--text-normal));
+  opacity: 0.9;
+  -webkit-line-clamp: 2;
+}
+
+.ob-bone-card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+}
+
+.ob-bone-card.ob-bone-draggable {
+  cursor: grab;
+}
+
+.ob-bone-card.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  opacity: 0.9;
+}
+
+.ob-bone-card.is-selected {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+  z-index: 20;
+}
+
+.ob-bone-card.is-editing {
+  cursor: text;
+  z-index: 40;
+}
+
+.ob-bone-card .is-editing {
+  outline: 1px dashed var(--interactive-accent);
+  cursor: text;
+}
+
+.ob-bone-card-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ob-bone-text, var(--ob-bone-accent, var(--text-normal)));
+  margin-bottom: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ob-bone-card-summary {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ob-bone-text, var(--text-muted));
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Note card: document title (title / title - section) and its document link. */
+.ob-bone-item-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ob-bone-text, var(--ob-bone-accent, var(--text-normal)));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ob-bone-item-link {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--text-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ob-bone-item-link:hover {
+  text-decoration: underline;
+}
+
+.ob-bone-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 460px;
+  padding: 14px 20px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.ob-bone-axis-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ob-bone-axis-form .setting-item {
+  border-top: none;
+  padding: 6px 0;
+}
+
+.ob-bone-condition-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ob-bone-condition-row select,
+.ob-bone-condition-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ob-bone-condition-row button {
+  flex: 0 0 auto;
+}
+
+.ob-bone-axis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ob-bone-axis-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.ob-bone-axis-chip .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.ob-bone-axis-chip .name {
+  flex: 1 1 auto;
+}
+
+.ob-bone-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.ob-bone-warning {
+  color: var(--text-error);
+  font-size: 11px;
+}
+
+.ob-bone-editor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ob-bone-editor-table th,
+.ob-bone-editor-table td {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ob-bone-editor-table input {
+  width: 100%;
+}
+
+.ob-bone-tool-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.ob-bone-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ob-bone-icon-item {
+  min-height: 56px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.ob-bone-icon-item:hover {
+  border-color: var(--interactive-accent);
+}
+
+/* Material library: each item shows a real preview of its shapes. */
+.ob-bone-icon-item .ob-bone-lib-thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 2px auto 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+}
+.ob-bone-icon-item > span { display: block; text-align: center; }
+
+.ob-bone-custom {
+  cursor: grab;
+  pointer-events: all;
+}
+
+.ob-bone-custom:hover {
+  opacity: 0.85;
+}
+
+.ob-bone-custom.is-selected {
+  filter: drop-shadow(0 0 3px var(--interactive-accent));
+}
+
+.ob-bone-handle {
+  cursor: crosshair;
+  pointer-events: all;
+}
+
+.ob-bone-handle:hover {
+  fill: #eef2ff;
+}
+
+.ob-bone-snap-dot {
+  pointer-events: none;
+}
+
+.ob-bone-text-editor {
+  position: fixed;
+  z-index: 9999;
+  min-width: 160px;
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 2px solid var(--interactive-accent);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+  resize: both;
+}
+
+.ob-bone-dialog-button-container {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.ob-bone-icon-name {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.ob-bone-icon-json {
+  width: 100%;
+  min-height: 220px;
+  margin: 8px 0 4px;
+  font-family: var(--font-monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 2;
+}
+
+/* ---------------------------------------------------------------------------
+   Full editing mode: selection overlay, inspector, context menu, library
+   --------------------------------------------------------------------------- */
+
+.ob-bone-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ob-bone-handle,
+.ob-bone-resize-handle,
+.ob-bone-label-handle {
+  pointer-events: all;
+}
+
+/* Heading text area: a draggable frame over the artwork's name box. */
+.ob-bone-label-box {
+  fill: rgba(245, 159, 0, 0.08);
+  stroke: #f59f00;
+  stroke-width: 1.5;
+  stroke-dasharray: 5, 3;
+  cursor: move;
+  pointer-events: all;
+}
+
+.ob-bone-label-box:hover {
+  fill: rgba(245, 159, 0, 0.16);
+}
+
+.ob-bone-label-handle {
+  cursor: nwse-resize;
+}
+
+.ob-bone-label-handle[data-label-mode="n"],
+.ob-bone-label-handle[data-label-mode="s"] {
+  cursor: ns-resize;
+}
+
+.ob-bone-label-handle[data-label-mode="e"],
+.ob-bone-label-handle[data-label-mode="w"] {
+  cursor: ew-resize;
+}
+
+.ob-bone-label-handle[data-label-mode="ne"],
+.ob-bone-label-handle[data-label-mode="sw"] {
+  cursor: nesw-resize;
+}
+
+.ob-bone-resize-handle {
+  cursor: nwse-resize;
+}
+
+.ob-bone-resize-handle[data-corner="n"],
+.ob-bone-resize-handle[data-corner="s"] {
+  cursor: ns-resize;
+}
+
+.ob-bone-resize-handle[data-corner="e"],
+.ob-bone-resize-handle[data-corner="w"] {
+  cursor: ew-resize;
+}
+
+.ob-bone-resize-handle[data-corner="ne"],
+.ob-bone-resize-handle[data-corner="sw"] {
+  cursor: nesw-resize;
+}
+
+.ob-bone-custom-outline,
+.ob-bone-node-outline {
+  pointer-events: none;
+}
+
+.ob-bone-marquee {
+  position: absolute;
+  z-index: 20;
+  border: 1px solid var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  pointer-events: none;
+}
+
+.ob-bone-card.is-erasing,
+.ob-bone-custom.is-erasing {
+  opacity: 0.35;
+}
+
+.ob-bone-canvas[data-tool="rectangle"],
+.ob-bone-canvas[data-tool="ellipse"],
+.ob-bone-canvas[data-tool="diamond"],
+.ob-bone-canvas[data-tool="arrow"],
+.ob-bone-canvas[data-tool="line"],
+.ob-bone-canvas[data-tool="text"] {
+  cursor: crosshair;
+}
+
+.ob-bone-canvas[data-tool="eraser"] {
+  cursor: cell;
+}
+
+.ob-bone-canvas[data-tool="pan"] {
+  cursor: grab;
+}
+
+/* Inspector (floating property panel on the right of the canvas). */
+.ob-bone-inspector {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 236px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  z-index: 40;
+  padding: 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  font-size: 11px;
+}
+
+.ob-bone-inspector.is-hidden {
+  display: none;
+}
+
+.ob-bone-inspector-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.ob-bone-inspector-sub {
+  margin: 2px 0 8px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.ob-bone-inspector-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ob-bone-inspector-label {
+  flex: 0 0 68px;
+  color: var(--text-muted);
+}
+
+.ob-bone-inspector-control {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ob-bone-inspector-input,
+.ob-bone-inspector-num,
+.ob-bone-inspector-select,
+.ob-bone-inspector-text,
+.ob-bone-inspector-range,
+.ob-bone-color-input {
+  min-width: 0;
+  font-size: 11px;
+}
+
+.ob-bone-inspector-input,
+.ob-bone-inspector-num,
+.ob-bone-inspector-select,
+.ob-bone-inspector-text {
+  width: 100%;
+  padding: 2px 4px;
+}
+
+.ob-bone-inspector-num {
+  width: 62px;
+  flex: 1 1 auto;
+}
+
+.ob-bone-inspector-select {
+  flex: 1 1 auto;
+}
+
+.ob-bone-inspector-text {
+  min-height: 48px;
+  resize: vertical;
+}
+
+.ob-bone-color-input {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.ob-bone-inspector-range {
+  flex: 1 1 auto;
+}
+
+.ob-bone-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px 74px;
+}
+
+.ob-bone-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ob-bone-swatch:hover {
+  outline: 2px solid var(--interactive-accent);
+}
+
+.ob-bone-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.ob-bone-mini-btn {
+  font-size: 10.5px;
+  padding: 3px 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ob-bone-mini-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+/* Right-click context menu. */
+.ob-bone-context-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 210px;
+  padding: 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+}
+
+.ob-bone-context-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-normal);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ob-bone-context-item:hover:not(:disabled) {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.ob-bone-context-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ob-bone-context-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--background-modifier-border);
+}
+
+.ob-bone-icon-item small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Big-bone ("大刺") dragging: an invisible wide hit stroke on each bone line.
+   The SVG layer itself ignores pointer events; these strokes opt back in.
+   --------------------------------------------------------------------------- */
+.ob-bone-bone-hit {
+  pointer-events: stroke;
+  cursor: move;
+}
+
+.ob-bone-svg path.is-bone-hovered {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 4px var(--interactive-accent));
+}
+
+.ob-bone-svg path.is-bone-dragging {
+  stroke-width: 5;
+  stroke: var(--interactive-accent);
+}
+
+/* Trimmable main-spine tail: an orange cap that is dragged horizontally. */
+.ob-bone-spine-handle {
+  pointer-events: all;
+  cursor: ew-resize;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.ob-bone-spine-handle:hover { fill: #ffe0b2; }
+
+/* Library stamp: a ghost preview follows the cursor until a click places it. */
+.ob-bone-stage.is-stamping,
+.ob-bone-stage.is-stamping .ob-bone-canvas { cursor: crosshair; }
+.ob-bone-stamp-ghost {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  padding: 4px;
+  border: 1px dashed var(--interactive-accent);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 10px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.ob-bone-stamp-ghost .ob-bone-lib-thumb {
+  width: 64px;
+  height: 64px;
+}
+
+/* ---------------------------------------------------------------------------
+   Editor panel placement (Settings → 编辑菜单位置). The toolbar and hint are
+   wrapped in one bar so `order` alone can dock it to any canvas edge.
+   --------------------------------------------------------------------------- */
+.ob-bone-editor-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ob-bone-view[data-editor-pos="top"],
+.ob-bone-view[data-editor-pos="bottom"] {
+  flex-direction: column;
+}
+
+.ob-bone-view[data-editor-pos="left"],
+.ob-bone-view[data-editor-pos="right"] {
+  flex-direction: row;
+}
+
+.ob-bone-view[data-editor-pos="bottom"] .ob-bone-editor-bar,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-editor-bar {
+  order: 2;
+}
+
+.ob-bone-view[data-editor-pos="bottom"] .ob-bone-toolbar {
+  border-bottom: none;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ob-bone-view[data-editor-pos="bottom"] .ob-bone-canvas-hint {
+  border-bottom: none;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-editor-bar,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-editor-bar {
+  flex: 0 0 184px;
+  width: 184px;
+  max-height: 100%;
+  overflow-y: auto;
+  border-bottom: none;
+  border-right: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.ob-bone-view[data-editor-pos="right"] .ob-bone-editor-bar {
+  border-right: none;
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-toolbar,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-toolbar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: none;
+  background: transparent;
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-toolbar button,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-toolbar button {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-spread-control,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-spread-control {
+  width: 100%;
+  padding: 4px 2px;
+}
+.ob-bone-view[data-editor-pos="left"] .ob-bone-spread-range,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-spread-range {
+  flex: 1;
+  width: auto;
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-toolbar-sep,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-toolbar-sep {
+  display: none;
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-toolbar-break,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-toolbar-break {
+  flex-basis: 0;
+  height: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-canvas-hint,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-canvas-hint {
+  border-bottom: none;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-body,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-body {
+  min-width: 0;
+}
+
+/* The property inspector floats opposite a vertical editing bar. */
+.ob-bone-view[data-editor-pos="right"] .ob-bone-inspector {
+  left: 12px;
+  right: auto;
+}
+
+/* Collapsed menu: a single small, centred button — never a full row/strip. */
+.ob-bone-editor-bar.is-collapsed {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.ob-bone-menu-handle {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.75;
+  transition: opacity 120ms ease;
+}
+.ob-bone-menu-handle:hover { opacity: 1; }
+
+.ob-bone-view[data-editor-pos="left"] .ob-bone-editor-bar.is-collapsed,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-editor-bar.is-collapsed {
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* The small expand button stays circular on every edge. */
+.ob-bone-view[data-editor-pos="left"] .ob-bone-menu-handle,
+.ob-bone-view[data-editor-pos="right"] .ob-bone-menu-handle {
+  writing-mode: horizontal-tb;
+  text-orientation: initial;
+  margin-top: 0;
+}
+
+/* The toolbar wraps items according to the space available on each edge. */
+.ob-bone-toolbar {
+  container-type: inline-size;
+}
+
+@container (max-width: 680px) {
+  .ob-bone-toolbar button {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+}

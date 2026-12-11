@@ -1,0 +1,61 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    name: Unit tests + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Type check (source)
+        run: npx tsc --noEmit
+      - name: Type check (tests)
+        run: npm run test:typecheck
+      - name: Unit tests with coverage
+        run: npx vitest run --config vitest.config.ts --coverage
+      - name: Verify production build
+        run: npm run build
+      - name: Smoke tests (offline)
+        run: npm run test:smoke
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
+
+  integration:
+    name: Integration tests (real Obsidian, macOS GUI)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Integration tests in real Obsidian
+        run: npm run test:integration
+
+  e2e:
+    name: E2E tests (tag / manual only)
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: E2E tests (WDIO Obsidian Service)
+        run: npm run test:e2e

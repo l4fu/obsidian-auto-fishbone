@@ -1,0 +1,92 @@
+name: Release
+
+# Publish the plugin the way Obsidian community plugins expect: push a version
+# tag (vX.Y.Z or X.Y.Z) and this workflow attaches the three distributable
+# files to a GitHub Release. BRAT and manual installs can then pick them up.
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "[0-9]*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. 0.8.0). Must match manifest.json."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify, build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      # Fail fast if the tag / manual input does not match manifest.json.
+      # This prevents publishing a mismatched bundle.
+      - name: Verify version consistency
+        env:
+          TAG_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          const tag = process.env.TAG_VERSION || "";
+          const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const versions = JSON.parse(fs.readFileSync("versions.json", "utf8"));
+          const plain = tag.replace(/^v/, "");
+          if (!/^\d+\.\d+\.\d+$/.test(plain)) {
+            console.error(`Invalid release version: "${tag}"`);
+            process.exit(1);
+          }
+          if (manifest.version !== plain || pkg.version !== plain) {
+            console.error(
+              `Version mismatch: tag=${plain} manifest=${manifest.version} package=${pkg.version}`
+            );
+            process.exit(1);
+          }
+          if (!versions[plain]) {
+            console.error(`versions.json is missing an entry for ${plain}`);
+            process.exit(1);
+          }
+          console.log(`Version verified: ${plain}`);
+          NODE
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Smoke tests (offline)
+        run: npm run test:smoke
+
+      - name: Production build
+        run: npm run build
+
+      - name: Assemble release assets
+        run: |
+          mkdir -p release
+          cp main.js manifest.json styles.css release/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          generate_release_notes: true
+          files: |
+            release/main.js
+            release/manifest.json
+            release/styles.css

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <defs>
+    <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 右侧“枝杈”象征：科技树向右生长 -->
+  <g stroke="url(#og)" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85">
+    <path d="M148,100 L184,74"/>
+    <path d="M148,100 L194,100"/>
+    <path d="M148,100 L184,126"/>
+  </g>
+
+  <!-- 同心圆：原点 -->
+  <circle cx="100" cy="100" r="48" fill="none" stroke="url(#og)" stroke-width="8" opacity="0.25"/>
+  <circle cx="100" cy="100" r="48" fill="none" stroke="url(#og)" stroke-width="8"/>
+  <circle cx="100" cy="100" r="30" fill="none" stroke="url(#og)" stroke-width="5" opacity="0.55"/>
+  <circle cx="100" cy="100" r="12" fill="url(#og)"/>
+
+  <!-- 右侧输出接口：科技树从这里向右生长 -->
+  <circle cx="204" cy="100" r="10" fill="none" stroke="url(#og)" stroke-width="6"/>
+  <circle cx="204" cy="100" r="3.5" fill="url(#og)"/>
+</svg>

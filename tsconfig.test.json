@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [
+      "node",
+      "vitest/globals",
+      "@wdio/globals/types",
+      "@wdio/mocha-framework",
+      "wdio-obsidian-service"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/unit/**/*.ts",
+    "test/integration/**/*.ts",
+    "test/e2e/**/*.ts",
+    "test/fixtures/**/*.ts",
+    "vitest.config.ts",
+    "vitest.integration.config.ts"
+  ],
+  "exclude": ["test/smoke.ts", "test/preview.ts", "test/obsidian-mock.ts"]
+}

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 发展史鱼骨图 (双模式切换 - 鱼头位置区分)</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --spine-color: #2c3e50;
+            --text-main: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: auto;
+        }
+
+        /* 顶部控制栏 */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 40px;
+            z-index: 100;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            background: #eee;
+            transition: all 0.2s;
+        }
+
+        .btn.active {
+            background: #2c3e50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.4);
+        }
+
+        .canvas {
+            position: relative;
+            width: 3200px;
+            height: 1200px;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-radius: 12px;
+            margin: 0 auto;
+        }
+
+        /* 连线层与节点层 */
+        #svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .node-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+
+        /* 通用卡片样式 */
+        .card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 6px;
+            padding: 10px 12px;
+            width: 230px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            backdrop-filter: blur(4px);
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-main);
+            border: 1px solid #eee;
+            transition: transform 0.2s, opacity 0.3s;
+            transform: translate(0, -50%); /* 以左侧中心为基准 */
+        }
+
+        .card:hover {
+            transform: translate(0, -50%) scale(1.02);
+            z-index: 10;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .card-title-box { font-weight: bold; font-size: 13px; line-height: 1.4; }
+        .card-item { margin-bottom: 6px; display: flex; flex-direction: column; }
+        .card-item:last-child { margin-bottom: 0; }
+        .item-label { font-weight: bold; font-size: 11px; margin-bottom: 2px; }
+        
+        /* 鱼头（总标题）样式 */
+        .main-heading {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 16px 28px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            line-height: 1.4;
+            z-index: 5;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+<!--
+这是我的设计方案，新的方案可以脱离 canvas 插件，完全自己生成一个新的插件、新的 canvas.md 文件存储格式；保持改回canvas文件名后canvas插件能打开新插件绘制的图。
+筛选条件：可以是 文本搜索条件、属性字段、文件路径、标签 等其他查询语句；每个子轴的筛选条件不建立在主轴条件之上，两个条件不是取交集，而是合集——这是生成时的组织逻辑，不是强制后续的校验文件的要求。
+交互逻辑：设置 主轴筛选条件，设置子轴1的筛选条件，设置子轴2的筛选条件，设置子轴3的筛选条件，设置子轴4的筛选条件 等等， 完成后可以切换造型，也可以编辑各个子轴的筛选条件（删选条件在主轴的最外侧体现）。
+布置约定：每个子轴的筛选条件下的笔记与主轴筛选条件产生关联的时间就是链接到主轴的时间，每个子轴的筛选条件下的多条笔记按照时间顺序 从远端向主轴端排列，各个被筛选上的笔记之间如果存在双链关系，则增加一条两者的连线。 //  如果不同子轴里的文档和主轴产生了关联，只需要向主轴连一条虚线；-->
+<div class="controls">
+    <button class="btn active" id="btn-expand" onclick="switchMode('expand')">推演型 (发散 / 鱼头在左)</button>
+    <button class="btn" id="btn-converge" onclick="switchMode('converge')">汇聚型 (收束 / 鱼头在右)</button>
+</div>
+
+<div class="canvas" id="canvas">
+    <svg id="svg-layer"></svg>
+    <div class="node-layer" id="node-layer"></div>
+    <!-- 鱼头的位置将由 JS 动态设置 -->
+    <div class="main-heading" id="main-heading">主轴的筛选条件</div>
+</div>
+
+<script>
+    // 核心数据 (确保最左侧留出足够空间给鱼头)
+    const data = [
+        {
+            id: 's1', type: 'up',
+            theme: { bg: '#f0f8ff', border: '#91d5ff', text: '#0050b3' },
+            title: '1.第一个子轴的筛选条件举例 #机器学习',  
+            items: [  
+                { label: '核心问题', text: 'In-context Learning (少样本学习)-- [文档1](文档1)' },
+                { label: '代表技术', text: 'GPT-3 [文档2](文档2)' },
+                { label: '角色跃迁', text: '专用模型 -> 通用模型 [文档3](文档3)' },
+                { label: '让渡工作', text: '意图澄清 -> 任务拆解, Prompt 设计 [文档4](文档4)' }
+            ]
+        },
+        {
+            id: 's2', type: 'down',
+            theme: { bg: '#f9f0ff', border: '#d3adf7', text: '#531dab' },
+            title: '2. 另一个子轴的筛选条件举例 path：论文',
+            items: [
+                { label: '核心突破', text: 'RLHF 与监督微调 (SFT) [[与监督微调]]' },
+                { label: '代表技术', text: 'InstructGPT、ChatGPT[[InstructGPT、ChatGPT]]' },
+                { label: '角色跃迁', text: '上下文学习 -> 理解意图的助手[[督微调]]' },
+                { label: '让渡工作', text: '模糊指令 -> 清晰表达[[renyun调]]' }
+            ]
+        },
+        {
+            id: 's3', type: 'up',
+            theme: { bg: '#f6ffed', border: '#b7eb8f', text: '#237804' },
+            title: '3. 子轴的筛选条件 1',
+            items: [
+                { label: '核心问题', text: '专业知识幻觉与真实物理世界交互' },
+                { label: '代表技术', text: 'GPT-4, Function Calling' },
+                { label: '角色跃迁', text: '闭卷问答 -> 实际工具增强' },
+                { label: '让渡工作', text: '信息检索 -> 模型自主调用外部工具' }
+            ]
+        },
+        {
+            id: 's4', type: 'down',
+            theme: { bg: '#fff7e6', border: '#ffd591', text: '#d46b08' },
+            title: '4. 子轴的筛选条件 2 ',
+            items: [
+                { label: '核心突破', text: '多智能体协作框架与思维链 (CoT) 外化' },
+                { label: '代表技术', text: 'Claude 3.5 Sonnet, GPT-4o' },
+                { label: '角色跃迁', text: '单模态对话 -> 多模态智能体协同' },
+                { label: '让渡工作', text: '面向过程控制 -> 面向目标编排' }
+            ]
+        },
+        {
+            id: 's5', type: 'up',
+            theme: { bg: '#fff1f0', border: '#ffa39e', text: '#cf1322' },
+            title: '5. 子轴的筛选条件3 ',
+            items: [
+                { label: '核心突破', text: 'System 2 慢思考机制' },
+                { label: '代表技术', text: 'OpenAI o1, Qwen2.5-Max' },
+                { label: '角色跃迁', text: '快速直觉 -> 深度逻辑推理' },
+                { label: '让渡工作', text: '复杂推理与逻辑规划' }
+            ]
+        },
+        {
+            id: 's6', type: 'down',
+            theme: { bg: '#e6fffb', border: '#87e8de', text: '#006d75' },
+            title: '6. 子轴的筛选条件4',
+            items: [
+                { label: '突破瓶颈', text: '长程任务规划与环境交互' },
+                { label: '代表技术', text: 'Claude Code, Manus, Devin' },
+                { label: '角色跃迁', text: '任务执行 -> 自主闭环' },
+                { label: '让渡工作', text: '跨应用操作 -> 端到端自动化' }
+            ]
+        },
+        {
+            id: 's7', type: 'up',
+            theme: { bg: '#fff0f6', border: '#ffadd2', text: '#c41d7f' },
+            title: '7. 另一个子轴的筛选条件',
+            items: [
+                { label: '突破瓶颈', text: '核心协议 (MCP), 长期记忆' },
+                { label: '代表技术', text: 'GPT-5, Claude 4, Gemini 2.0' },
+                { label: '角色跃迁', text: '虚拟助手 -> 战略伙伴' },
+                { label: '让渡工作', text: '人类设定愿景, AI 负责落地执行' }
+            ]
+        }
+    ];
+
+    // DOM 元素
+    const canvas = document.getElementById('canvas');
+    const svgLayer = document.getElementById('svg-layer');
+    const nodeLayer = document.getElementById('node-layer');
+    const mainHeading = document.getElementById('main-heading');
+    const spineY = 600;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    let currentMode = 'expand';
+
+    // 辅助函数：创建 SVG 元素
+    function createSVGEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (let k in attrs) el.setAttribute(k, attrs[k]);
+        return el;
+    }
+
+    // 绘制通用主轴
+    function drawSpine(startX, endX) {
+        const defs = createSVGEl('defs', {});
+        defs.innerHTML = `
+            <marker id="arrow-trans" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#e67e22" />
+            </marker>
+        `;
+        svgLayer.appendChild(defs);
+
+        const spine = createSVGEl('line', {
+            x1: startX, y1: spineY, x2: endX, y2: spineY,
+            stroke: '#2c3e50', 'stroke-width': '4', 'marker-end': 'url(#arrow-trans)'
+        });
+        svgLayer.appendChild(spine);
+    }
+
+    // 通用渲染：卡片 DOM
+    function createCard(contentHtml, left, top, theme, isTitle = false) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.left = `${left}px`;
+        card.style.top = `${top}px`;
+        card.style.borderColor = theme.border;
+        if (isTitle) {
+            card.style.backgroundColor = theme.bg;
+            card.style.fontWeight = 'bold';
+        }
+        card.innerHTML = contentHtml;
+        nodeLayer.appendChild(card);
+    }
+
+    // ==========================================
+    // 模式一：推演型 (向外发散，鱼头在最左侧)
+    // ==========================================
+    function renderExpansion() {
+        const startX = 450; // 给左侧鱼头留出空间
+        const spacing = 380;
+        const expandDistance = 350;
+
+        // 1. 设置鱼头位置 (左对齐)
+        mainHeading.style.left = '40px';
+        mainHeading.style.right = 'auto';
+
+        // 2. 绘制主轴 (从鱼头向右延伸)
+        drawSpine(startX - 50, 3150);
+
+        data.forEach((stage, index) => {
+            const spineX = startX + index * spacing;
+            // 子骨端依然向右偏，形成 `/` 或 `\` 的发散感
+            const tipX = spineX + 150; 
+            const tipY = stage.type === 'up' ? spineY - expandDistance : spineY + expandDistance;
+
+            // 3. 画大骨 (从主轴向外)
+            svgLayer.appendChild(createSVGEl('line', {
+                x1: spineX, y1: spineY, x2: tipX, y2: tipY,
+                stroke: stage.theme.border, 'stroke-width': '3'
+            }));
+
+            // 4. 计算挂载点
+            const numItems = stage.items.length;
+            const points = [];
+            for (let i = 1; i <= numItems; i++) {
+                const ratio = 0.25 + (i / (numItems + 1)) * 0.65;
+                points.push({
+                    x: spineX + (tipX - spineX) * ratio,
+                    y: spineY + (tipY - spineY) * ratio
+                });
+            }
+
+            // 5. 主标题 (骨端左侧)
+            createCard(
+                `<div class="card-title-box" style="color:${stage.theme.text};">${stage.title}</div>`,
+                tipX - 230, tipY + (stage.type === 'up' ? -20 : 20), stage.theme, true
+            );
+
+            // 6. 子卡片挂载 (统一左偏)
+            stage.items.forEach((item, i) => {
+                const pt = points[i];
+                const cardX = pt.x - 260;
+                const cardY = pt.y + (stage.type === 'up' ? -15 : 15);
+
+                createCard(`
+                    <div class="card-item">
+                        <span class="item-label" style="color:${stage.theme.text};">${item.label}:</span>
+                        <span class="item-value">${item.text}</span>
+                    </div>
+                `, cardX, cardY, stage.theme);
+
+                svgLayer.appendChild(createSVGEl('line', {
+                    x1: pt.x, y1: pt.y, x2: cardX + 230, y2: cardY,
+                    stroke: stage.theme.border, 'stroke-width': '1.5', 'stroke-dasharray': '3,3'
+                }));
+            });
+
+            // 7. 阶段演进箭头
+            if (index < data.length - 1) {
+                const nextSpineX = startX + (index + 1) * spacing;
+                svgLayer.appendChild(createSVGEl('line', {
+                    x1: spineX + 30, y1: spineY, x2: nextSpineX - 50, y2: spineY,
+                    stroke: '#e67e22', 'stroke-width': '2', 'stroke-dasharray': '6,4', 'marker-end': 'url(#arrow-trans)'
+                }));
+            }
+        });
+    }
+
+    // ==========================================
+    // 模式二：汇聚型 (向左汇聚，鱼头在最右侧)
+    // ==========================================
+    function renderConvergence() {
+        const startX = 350; 
+        const spacing = 400;
+        const convergeDistance = 350; 
+
+        // 1. 设置鱼头位置 (右对齐)
+        mainHeading.style.right = '40px';
+        mainHeading.style.left = 'auto';
+
+        // 2. 绘制主轴 (从左侧向右侧鱼头延伸)
+        drawSpine(startX - 50, 3150);
+
+        data.forEach((stage, index) => {
+            const spineX = startX + index * spacing;
+            const tipX = spineX - 200; // 子轴起点在左
+            const tipY = stage.type === 'up' ? spineY - convergeDistance : spineY + convergeDistance;
+
+            // 3. 画大骨 (从左向右汇聚)
+            svgLayer.appendChild(createSVGEl('line', {
+                x1: tipX, y1: tipY, x2: spineX, y2: spineY,
+                stroke: stage.theme.border, 'stroke-width': '3'
+            }));
+
+            // 4. 计算挂载点 (均匀分布在子轴上)
+            const numItems = stage.items.length;
+            const points = [];
+            for (let i = 1; i <= numItems; i++) {
+                const ratio = i / (numItems + 1);
+                points.push({
+                    x: tipX + (spineX - tipX) * ratio,
+                    y: tipY + (spineY - tipY) * ratio
+                });
+            }
+
+            // 5. 主标题 (子轴起点左侧)
+            createCard(
+                `<div class="card-title-box" style="color:${stage.theme.text};">${stage.title}</div>`,
+                tipX - 250, tipY, stage.theme, true
+            );
+
+            // 6. 子卡片挂载 (统一在轴线左侧)
+            stage.items.forEach((item, i) => {
+                const pt = points[i];
+                const cardX = pt.x - 250;
+                const cardY = pt.y;
+
+                createCard(`
+                    <div class="card-item">
+                        <span class="item-label" style="color:${stage.theme.text};">${item.label}:</span>
+                        <span class="item-value">${item.text}</span>
+                    </div>
+                `, cardX, cardY, stage.theme);
+
+                svgLayer.appendChild(createSVGEl('line', {
+                    x1: pt.x, y1: pt.y, x2: cardX + 230, y2: cardY,
+                    stroke: stage.theme.border, 'stroke-width': '1.5', 'stroke-dasharray': '3,3'
+                }));
+            });
+
+            // 7. 阶段演进箭头
+            if (index < data.length - 1) {
+                const nextSpineX = startX + (index + 1) * spacing;
+                svgLayer.appendChild(createSVGEl('line', {
+                    x1: spineX + 30, y1: spineY, x2: nextSpineX - 50, y2: spineY,
+                    stroke: '#e67e22', 'stroke-width': '2', 'stroke-dasharray': '6,4', 'marker-end': 'url(#arrow-trans)'
+                }));
+            }
+        });
+    }
+
+    // ==========================================
+    // 切换逻辑
+    // ==========================================
+    function render() {
+        svgLayer.innerHTML = '';
+        nodeLayer.innerHTML = '';
+        
+        if (currentMode === 'expand') {
+            renderExpansion();
+        } else {
+            renderConvergence();
+        }
+    }
+
+    function switchMode(mode) {
+        if (currentMode === mode) return;
+        currentMode = mode;
+
+        document.getElementById('btn-expand').classList.remove('active');
+        document.getElementById('btn-converge').classList.remove('active');
+        document.getElementById(`btn-${mode}`).classList.add('active');
+
+        render();
+    }
+
+    window.onload = render;
+</script>
+
+</body>
+</html>

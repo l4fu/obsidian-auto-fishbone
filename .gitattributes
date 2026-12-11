@@ -1,0 +1,9 @@
+# Normalize line endings in the repository to LF, regardless of host OS.
+* text=auto eol=lf
+
+# Binary assets must not be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.svg text eol=lf

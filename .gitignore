@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output ( Obsidian loads the bundled main.js from the release asset, not git )
+main.js
+dist/
+
+# Generated test artifacts
+test/smoke.mjs
+test/preview.mjs
+coverage/
+.obsidian-cache/
+test-results/
+
+# Local workspace data — may contain real vault notes and personal content.
+# Never commit these.
+.workbuddy/
+*.fishidone.md
+*-fishidone.md
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
