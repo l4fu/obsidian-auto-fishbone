@@ -2,12 +2,15 @@ name: Release
 
 # Publish the plugin the way Obsidian community plugins expect: push a version
 # tag (vX.Y.Z or X.Y.Z) and this workflow attaches the three distributable
-# files to a GitHub Release. BRAT and manual installs can then pick them up.
+# files to a GitHub Release. Obsidian looks up releases by the exact version in
+# manifest.json and requires the Release tag to be the bare version (0.8.1),
+# with NO leading "v" (v0.8.1 will NOT be found). We normalize the tag below so
+# the published Release always matches. BRAT and manual installs then work.
 
 on:
   push:
     tags:
-      - "v*"
+      - "*"
       - "[0-9]*"
   workflow_dispatch:
     inputs:
@@ -63,6 +66,15 @@ jobs:
           console.log(`Version verified: ${plain}`);
           NODE
 
+      # Obsidian requires the Release tag to equal manifest.version exactly,
+      # i.e. the bare "0.8.1" with no leading "v". Derive it once here and use
+      # it for both tag_name and name below.
+      - name: Resolve bare version for Release tag
+        id: release_version
+        env:
+          TAG_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+        run: echo "version=$(echo "$TAG_VERSION" | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+
       - name: Type check
         run: npx tsc --noEmit
 
@@ -83,8 +95,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
-          name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          tag_name: ${{ steps.release_version.outputs.version }}
+          name: ${{ steps.release_version.outputs.version }}
           generate_release_notes: true
           files: |
             release/main.js
