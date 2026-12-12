@@ -5,6 +5,7 @@ import {
   createDefaultRequest,
   emptyLayout,
   uid,
+  type Bone,
   type FishboneData,
   type Item,
   type PluginSettings,
@@ -112,7 +113,7 @@ export class DatabaseFishbone {
       ],
     }));
 
-    const bones = groups.map((group, index) => {
+    const bones: Bone[] = groups.map((group, index) => {
       const items: Item[] = group.entries
         .slice()
         .sort((a, b) => timeValue(readTime(a, timeProperty)) - timeValue(readTime(b, timeProperty)))
@@ -134,7 +135,7 @@ export class DatabaseFishbone {
         axisName: group.value,
         filterSummary: `${groupProperty}: ${group.value}`,
         timeAnchor: anchorId,
-        side: (index % 2 === 0 ? "up" : "down") as "up" | "down",
+        side: index % 2 === 0 ? "up" : "down",
         title: group.value,
         theme: DEFAULT_THEMES[index % DEFAULT_THEMES.length] ?? DEFAULT_THEMES[0],
         items,
@@ -176,8 +177,8 @@ export class DatabaseFishbone {
     const files = await this.baseFiles(path);
     return files.map((file) => {
       const cache = this.app.metadataCache?.getFileCache?.(file);
-      const frontmatter = cache?.frontmatter ?? {};
-      const rawTags = frontmatter.tags;
+      const frontmatter: Record<string, unknown> = cache?.frontmatter ?? {};
+      const rawTags: unknown = frontmatter.tags;
       const tags = [
         ...(Array.isArray(rawTags)
           ? rawTags.map(String)

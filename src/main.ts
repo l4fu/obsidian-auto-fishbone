@@ -356,9 +356,9 @@ export default class ObBonePlugin extends Plugin {
     );
   }
 
-  onunload(): void {
-    this.app.workspace.detachLeavesOfType(FISHBONE_VIEW_TYPE);
-  }
+  // Do not detach leaves in onunload: Obsidian restores a detached leaf to its
+  // default location, which discards wherever the user moved the view. The app
+  // tears down plugin views on its own during unload.
 
   async loadSettings(): Promise<void> {
     const loaded = (await this.loadData()) as Partial<PluginSettings> | null;
@@ -393,7 +393,9 @@ export default class ObBonePlugin extends Plugin {
       if (leaf.view instanceof FileView && leaf.view.file?.path === file.path) existing = leaf;
     });
     if (existing) {
-      void this.app.workspace.revealLeaf(existing);
+      // setActiveLeaf is available since 0.16.3; revealLeaf would raise the
+      // effective minAppVersion to 1.7.2 (obsidianmd/no-unsupported-api).
+      this.app.workspace.setActiveLeaf(existing, { focus: true });
       return;
     }
     this.suppressAutoOpen = true;

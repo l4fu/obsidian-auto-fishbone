@@ -346,7 +346,7 @@ export class FishboneRenderer {
       ghost.className = "ob-bone-stamp-ghost";
       ghost.appendChild(libraryThumbnailSvg(spec.elements, 64));
       ghost.createSpan({ text: spec.name });
-      ghost.style.display = "none";
+      ghost.setCssProps({ display: "none" });
       this.stage.appendChild(ghost);
       this.stampGhost = ghost;
       this.stage.addClass("is-stamping");
@@ -496,7 +496,7 @@ export class FishboneRenderer {
       const mode = bg.mode ?? "cover";
       image.style.backgroundSize = mode === "stretch" ? "100% 100%" : mode === "tile" ? "auto" : mode;
       image.style.backgroundRepeat = mode === "tile" ? "repeat" : "no-repeat";
-      image.style.backgroundPosition = "center";
+      image.setCssProps({ "background-position": "center" });
       if (bg.imageOpacity !== undefined) image.style.opacity = String(clamp(bg.imageOpacity, 0, 100) / 100);
       layer.appendChild(image);
       layer.addClass("has-image");
@@ -2440,7 +2440,7 @@ export class FishboneRenderer {
       this.pointerTracked = true;
       if (this.stampGhost) {
         const rect = stage.getBoundingClientRect();
-        this.stampGhost.style.display = "flex";
+        this.stampGhost.setCssProps({ display: "flex" });
         this.stampGhost.style.left = `${event.clientX - rect.left}px`;
         this.stampGhost.style.top = `${event.clientY - rect.top}px`;
       }

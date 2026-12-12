@@ -991,7 +991,7 @@ export class FishboneView extends ItemView {
 
     if (ids.length > 1) {
       const alignTitle = el.createDiv({ cls: "ob-bone-inspector-sub", text: "对齐（多选）" });
-      alignTitle.style.marginTop = "6px";
+      alignTitle.setCssProps({ "margin-top": "6px" });
       const alignRow = el.createDiv({ cls: "ob-bone-inspector-actions" });
       const alignModes: Array<[AlignMode, string]> = [
         ["left", "左"], ["centerH", "水平居中"], ["right", "右"],
@@ -1071,6 +1071,13 @@ export class FishboneView extends ItemView {
     };
   }
 
+  /** Resolve an image path to a vault resource URL, narrowing the file type safely. */
+  private resolveResourcePath(path: string): string | null {
+    if (/^(data:|https?:|app:)/i.test(path)) return path;
+    const file = this.app.vault.getAbstractFileByPath(path);
+    return file instanceof TFile ? this.app.vault.getResourcePath(file) : null;
+  }
+
   /** Edit this document's canvas background (falls back to the global default). */
   private openBackgroundModal(): void {
     if (!this.data) return;
@@ -1085,11 +1092,7 @@ export class FishboneView extends ItemView {
         this.data!.layout!.background = background;
         void this.plugin.persistViewQuiet(this);
       }
-      this.renderer?.setBackground(background, (path) => {
-        if (/^(data:|https?:|app:)/i.test(path)) return path;
-        const file = this.app.vault.getAbstractFileByPath(path);
-        return file ? this.app.vault.getResourcePath(file as TFile) : null;
-      });
+      this.renderer?.setBackground(background, (path) => this.resolveResourcePath(path));
     });
     modal.open();
   }
@@ -1385,11 +1388,7 @@ export class FishboneView extends ItemView {
     });
     const resolvedBackground =
       this.data.layout?.background ?? this.plugin.settings.defaultBackground ?? {};
-    this.renderer.setBackground(resolvedBackground, (path) => {
-      if (/^(data:|https?:|app:)/i.test(path)) return path;
-      const file = this.app.vault.getAbstractFileByPath(path);
-      return file ? this.app.vault.getResourcePath(file as TFile) : null;
-    });
+    this.renderer.setBackground(resolvedBackground, (path) => this.resolveResourcePath(path));
     this.renderer.setTool(this.currentTool);
     this.renderer.setCustom(this.data.layout?.customElements ?? []);
     this.renderer.setSelection(savedSelection);

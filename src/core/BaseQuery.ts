@@ -100,7 +100,7 @@ export function parseBase(content: string): ParsedBase {
 export function filterPropertyNames(parsed: ParsedBase): string[] {
   const keys = new Set<string>();
   for (const expr of parsed.filters) {
-    for (const match of expr.matchAll(/([A-Za-z_][\w\-]*)\s*(?:==|!=|>=|<=|>|<|\))/g)) {
+    for (const match of expr.matchAll(/([A-Za-z_][\w-]*)\s*(?:==|!=|>=|<=|>|<|\))/g)) {
       const key = match[1];
       if (!/^(file|contains|Date|number|string|list|true|false)$/i.test(key)) keys.add(key);
     }
@@ -125,7 +125,7 @@ function frontmatterValue(app: App, file: TFile, key: string): unknown {
 
 function allTags(app: App, file: TFile): string[] {
   const cache = app.metadataCache?.getFileCache?.(file);
-  const raw = cache?.frontmatter?.tags;
+  const raw: unknown = cache?.frontmatter?.tags;
   const frontmatter = Array.isArray(raw)
     ? raw.map(String)
     : typeof raw === "string"
@@ -133,28 +133,6 @@ function allTags(app: App, file: TFile): string[] {
       : [];
   const inline = (cache?.tags ?? []).map((entry) => String(entry.tag));
   return [...frontmatter, ...inline].map((tag) => (tag.startsWith("#") ? tag : `#${tag}`));
-}
-
-function stringOf(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.map(stringOf).filter(Boolean).join(", ");
-  if (typeof value === "object") return JSON.stringify(value);
-  return String(value);
-}
-
-function compare(left: unknown, op: string, right: string): boolean {
-  if (op === "==" || op === "!=") {
-    const equal = stringOf(left).toLowerCase() === unquote(right).toLowerCase();
-    return op === "==" ? equal : !equal;
-  }
-  const a = typeof left === "number" ? left : Date.parse(stringOf(left));
-  const b = Number(right) || Date.parse(unquote(right));
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
-  if (op === ">=") return a >= b;
-  if (op === "<=") return a <= b;
-  if (op === ">") return a > b;
-  if (op === "<") return a < b;
-  return false;
 }
 
 /** Evaluate one Bases filter line. Unknown expressions never drop a file. */
@@ -264,7 +242,7 @@ function numeric(value: unknown): number {
 
 function tagsOf(app: App, file: TFile): string[] {
   const cache = app.metadataCache?.getFileCache?.(file);
-  const frontmatter = cache?.frontmatter?.tags;
+  const frontmatter: unknown = cache?.frontmatter?.tags;
   const fromFrontmatter = Array.isArray(frontmatter)
     ? frontmatter.map(String)
     : typeof frontmatter === "string"

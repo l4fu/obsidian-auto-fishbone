@@ -48,9 +48,9 @@ export class AxisConfigModal extends Modal {
 
     new Setting(form).setName("配色").addDropdown((dropdown) => {
       dropdown.addOption("", "自动轮换");
-      DEFAULT_THEMES.forEach((_theme, index) =>
-        dropdown.addOption(String(index), `配色 ${index + 1}`),
-      );
+      DEFAULT_THEMES.forEach((_theme, index) => {
+        dropdown.addOption(String(index), `配色 ${index + 1}`);
+      });
       const current = this.draft.theme
         ? String(DEFAULT_THEMES.indexOf(this.draft.theme))
         : "";

@@ -4,7 +4,7 @@ import type { NoteRecord } from "../model/types";
 export class FieldMapper {
   render(template: string, note: NoteRecord): string {
     let output = template;
-    output = output.replace(/\{\{frontmatter\.([A-Za-z0-9_.\-]+)\}\}/g, (_match, key: string) => {
+    output = output.replace(/\{\{frontmatter\.([A-Za-z0-9_.-]+)\}\}/g, (_match, key: string) => {
       const value = this.lookup(note.fields, key);
       return value === undefined || value === null ? "" : String(value);
     });

@@ -19,7 +19,9 @@ export class SettingsTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     const settings = this.plugin.settings;
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
 
     new Setting(containerEl)
       .setName("存储文件夹")
@@ -259,7 +261,9 @@ export class SettingsTab extends PluginSettingTab {
   /** Global fallback canvas background; a document can override it. */
   private renderBackgroundDefaults(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
     const refresh = () => this.plugin.refreshActiveView();
     const bg = () => (settings.defaultBackground ??= {});
 
@@ -322,7 +326,9 @@ export class SettingsTab extends PluginSettingTab {
   /** Parsing limits for opening a single note as a fishbone by reading order. */
   private renderSingleDocSettings(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
     new Setting(containerEl).setName("单篇文档鱼骨图").setHeading();
     new Setting(containerEl)
       .setName("最多章节数")
@@ -365,7 +371,9 @@ export class SettingsTab extends PluginSettingTab {
   /** Defaults used when a new shape / line / text is drawn on the canvas. */
   private renderDrawingDefaults(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
     new Setting(containerEl).setName("绘图默认样式").setHeading();
     new Setting(containerEl)
       .setName("默认描边颜色")
@@ -411,7 +419,9 @@ export class SettingsTab extends PluginSettingTab {
   private renderLibrarySettings(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
     const libraries = (settings.libraries ??= {});
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
 
     new Setting(containerEl).setName("Excalidraw 素材库（.excalidrawlib）").setHeading();
     containerEl.createEl("p", {
@@ -488,7 +498,9 @@ export class SettingsTab extends PluginSettingTab {
   private renderIconSettings(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
     const overrides = (settings.iconOverrides ??= {});
-    const save = () => this.plugin.saveSettings();
+    const save = (): void => {
+      void this.plugin.saveSettings();
+    };
 
     new Setting(containerEl).setName("内置图标库").setHeading();
     containerEl.createEl("p", {

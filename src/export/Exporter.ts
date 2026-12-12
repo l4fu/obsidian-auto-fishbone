@@ -69,12 +69,21 @@ export class Exporter {
       ".ob-bone-canvas{margin:0 auto;box-shadow:none;border:none}</style>" +
       `</head><body>${clone.outerHTML}</body></html>`;
 
-    const windowRef = window.open("", "_blank");
-    if (!windowRef) return false;
-    windowRef.document.open();
-    windowRef.document.write(html);
-    windowRef.document.close();
-    window.setTimeout(() => windowRef.print(), 300);
+    // Open the print view from a Blob URL instead of document.write: writing
+    // into a foreign document is both unsafe and disallowed by Obsidian's
+    // plugin guidelines (obsidianmd/no-unsafe-dom-api).
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const printUrl = URL.createObjectURL(blob);
+    const windowRef = window.open(printUrl, "_blank");
+    if (!windowRef) {
+      URL.revokeObjectURL(printUrl);
+      return false;
+    }
+    window.setTimeout(() => {
+      windowRef.print();
+      // Give the print dialog time to read the document before releasing it.
+      window.setTimeout(() => URL.revokeObjectURL(printUrl), 60_000);
+    }, 300);
     return true;
   }
 

@@ -7,7 +7,9 @@
 import { build } from "esbuild";
 import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import builtinModules from "builtin-modules";
+import { builtinModules as nodeBuiltins } from "node:module";
+
+const builtinModules = [...new Set(nodeBuiltins.flatMap((m) => [m, `node:${m}`]))];
 
 const out = "dist/dev";
 await mkdir(out, { recursive: true });

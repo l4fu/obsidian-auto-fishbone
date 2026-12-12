@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config";
-import "obsidian-integration-testing/vitest/typings";
 
 /**
  * Layer 2 — Integration tests.

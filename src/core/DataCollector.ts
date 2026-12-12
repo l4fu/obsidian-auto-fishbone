@@ -141,7 +141,7 @@ export class DataCollector {
 
   private tagMatches(file: TFile, expression: string): boolean {
     const cache = this.app.metadataCache.getFileCache(file);
-    const frontmatterTags = cache?.frontmatter?.tags;
+    const frontmatterTags: unknown = cache?.frontmatter?.tags;
     const inlineTags = (cache?.tags ?? []).map((entry) => entry.tag);
     const frontmatter: string[] = Array.isArray(frontmatterTags)
       ? frontmatterTags.map(String)
