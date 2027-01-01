@@ -115,9 +115,8 @@ export class StructureEditorModal extends Modal {
   }
 
   private renderJson(container: HTMLElement): void {
-    const textarea = container.createEl("textarea");
+    const textarea = container.createEl("textarea", { cls: "ob-bone-json-input" });
     textarea.rows = 18;
-    textarea.setCssProps({ width: "100%" });
     textarea.value = JSON.stringify(this.draft, null, 2);
     const error = container.createDiv({ cls: "ob-bone-warning" });
     textarea.oninput = () => {

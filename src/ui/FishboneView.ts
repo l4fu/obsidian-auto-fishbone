@@ -990,8 +990,10 @@ export class FishboneView extends ItemView {
     action("导出为库", () => this.exportSelectionAsLibrary(), "导出选中为 .excalidrawlib");
 
     if (ids.length > 1) {
-      const alignTitle = el.createDiv({ cls: "ob-bone-inspector-sub", text: "对齐（多选）" });
-      alignTitle.setCssProps({ "margin-top": "6px" });
+      const alignTitle = el.createDiv({
+        cls: "ob-bone-inspector-sub ob-bone-align-title",
+        text: "对齐（多选）",
+      });
       const alignRow = el.createDiv({ cls: "ob-bone-inspector-actions" });
       const alignModes: Array<[AlignMode, string]> = [
         ["left", "左"], ["centerH", "水平居中"], ["right", "右"],
