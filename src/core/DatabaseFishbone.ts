@@ -127,7 +127,6 @@ export class DatabaseFishbone {
           time: normalizeTime(readTime(row, timeProperty)),
           sourceNoteId: row.sourceNoteId,
         }));
-      const time = group.entries.map((row) => normalizeTime(readTime(row, timeProperty))).filter(Boolean);
       const anchorId = `db-time-${index}`;
       return {
         id: `db-bone-${index}`,

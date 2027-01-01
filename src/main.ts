@@ -854,7 +854,7 @@ export default class ObBonePlugin extends Plugin {
       if (this.leafFilePath(candidate) === file.path) leaf = candidate;
     });
     if (!leaf) {
-      const active = this.app.workspace.activeLeaf;
+      const active = this.app.workspace.getMostRecentLeaf();
       if (active && this.isMainAreaLeaf(active)) leaf = active;
     }
     if (!leaf) return;

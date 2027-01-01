@@ -16,6 +16,10 @@ export class SettingsTab extends PluginSettingTab {
   }
 
   display(): void {
+    this.renderSettings();
+  }
+
+  private renderSettings(): void {
     const { containerEl } = this;
     containerEl.empty();
     const settings = this.plugin.settings;
@@ -139,7 +143,6 @@ export class SettingsTab extends PluginSettingTab {
         slider
           .setLimits(0, 300, 10)
           .setValue(settings.excerptLength)
-          .setDynamicTooltip()
           .onChange((value) => {
             settings.excerptLength = value;
             save();
@@ -336,7 +339,6 @@ export class SettingsTab extends PluginSettingTab {
       .addSlider((slider) => {
         slider.setLimits(3, 30, 1);
         slider.setValue(settings.singleDocMaxSections ?? 12);
-        slider.setDynamicTooltip();
         slider.onChange((value) => {
           settings.singleDocMaxSections = value;
           save();
@@ -348,7 +350,6 @@ export class SettingsTab extends PluginSettingTab {
       .addSlider((slider) => {
         slider.setLimits(3, 60, 1);
         slider.setValue(settings.singleDocMaxBlocks ?? 20);
-        slider.setDynamicTooltip();
         slider.onChange((value) => {
           settings.singleDocMaxBlocks = value;
           save();
@@ -360,7 +361,6 @@ export class SettingsTab extends PluginSettingTab {
       .addSlider((slider) => {
         slider.setLimits(20, 200, 10);
         slider.setValue(settings.singleDocMaxChars ?? 60);
-        slider.setDynamicTooltip();
         slider.onChange((value) => {
           settings.singleDocMaxChars = value;
           save();
@@ -453,7 +453,7 @@ export class SettingsTab extends PluginSettingTab {
             .onClick(() => {
               delete libraries[name];
               void save();
-              this.display();
+              this.renderSettings();
             }),
         );
     }
@@ -469,7 +469,7 @@ export class SettingsTab extends PluginSettingTab {
             new LibraryImportModal(this.app, (name, items) => {
               libraries[name] = items;
               void save();
-              this.display();
+              this.renderSettings();
               new Notice(`已导入素材库「${name}」：${items.length} 个素材`);
             }).open();
           }),
@@ -527,7 +527,7 @@ export class SettingsTab extends PluginSettingTab {
               new IconEditorModal(this.app, active, (spec) => {
                 overrides[base.name] = spec;
                 void save();
-                this.display();
+                this.renderSettings();
                 this.plugin.refreshActiveView();
               }).open();
             }),
@@ -539,7 +539,7 @@ export class SettingsTab extends PluginSettingTab {
             .onClick(() => {
               delete overrides[base.name];
               void save();
-              this.display();
+              this.renderSettings();
               this.plugin.refreshActiveView();
             }),
         );
@@ -556,7 +556,7 @@ export class SettingsTab extends PluginSettingTab {
             new IconImportModal(this.app, (specs) => {
               for (const spec of specs) overrides[spec.name] = spec;
               void save();
-              this.display();
+              this.renderSettings();
               new Notice(`已导入 ${specs.length} 个图标`);
             }).open();
           }),

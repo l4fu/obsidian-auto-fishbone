@@ -11,8 +11,8 @@ export class TimeExtractor {
   constructor(private app: App, private fields: string[]) {}
 
   extract(file: TFile, request: FishboneRequest): TimeInfo {
-    const frontmatter =
-      this.app.metadataCache.getFileCache(file)?.frontmatter ?? ({} as Record<string, unknown>);
+    const frontmatter: Record<string, unknown> =
+      this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
 
     let raw: unknown = undefined;
     let source: TimeInfo["timeSource"] = "file.ctime";

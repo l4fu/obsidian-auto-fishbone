@@ -179,7 +179,7 @@ function lineStyleToElement(line: LayoutLine): ExcalidrawElement {
   ];
   el.x = Math.round(ox);
   el.y = Math.round(oy);
-  el.strokeColor = (style as LineStyle & { color: string }).color ?? "#1e1e1e";
+  el.strokeColor = style.color ?? "#1e1e1e";
   el.strokeWidth = Math.max(1, Math.round(style.width));
   el.roughness = 0;
   if ("dash" in style && style.dash) {
@@ -438,7 +438,7 @@ export function coerceScene(value: unknown): ExcalidrawScene | null {
     type: "excalidraw",
     version: 2,
     source: typeof raw.source === "string" ? raw.source : SOURCE,
-    elements: raw.elements as ExcalidrawElement[],
+    elements: raw.elements,
     appState: {
       gridSize: null,
       viewBackgroundColor: "#ffffff",

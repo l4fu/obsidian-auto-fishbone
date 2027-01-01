@@ -46,7 +46,6 @@ export class GenerateModal extends Modal {
   }
 
   onOpen(): void {
-    const { contentEl } = this;
     this.render();
   }
 

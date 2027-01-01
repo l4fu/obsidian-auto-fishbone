@@ -342,7 +342,7 @@ export class FishboneRenderer {
     this.stampSpec = spec;
     this.clearStampGhost();
     if (spec) {
-      const ghost = document.createElement("div");
+      const ghost = createDiv();
       ghost.className = "ob-bone-stamp-ghost";
       ghost.appendChild(libraryThumbnailSvg(spec.elements, 64));
       ghost.createSpan({ text: spec.name });
@@ -489,7 +489,7 @@ export class FishboneRenderer {
     if (bg.color) layer.style.backgroundColor = bg.color;
     if (bg.image) {
       const url = this.resolveImage?.(bg.image) ?? bg.image;
-      const image = document.createElement("div");
+      const image = createDiv();
       image.className = "ob-bone-background-image";
       image.style.backgroundImage = `url("${url.replace(/"/g, "%22")}")`;
       const mode = bg.mode ?? "cover";
@@ -500,7 +500,7 @@ export class FishboneRenderer {
       layer.addClass("has-image");
     }
     if (bg.grid) {
-      const grid = document.createElement("div");
+      const grid = createDiv();
       grid.className = "ob-bone-background-grid";
       layer.appendChild(grid);
       layer.addClass("has-grid");
@@ -920,7 +920,7 @@ export class FishboneRenderer {
           y: rect.y + rect.h * binding.at.y,
         };
       }
-      const edge = (binding.edge ?? node.attach ?? "center") as Edge;
+      const edge = binding.edge ?? node.attach ?? "center";
       return edgePoint(rect, edge);
     }
     // 2) Structural fishbone line (line:spine / line:bone:i / line:item:*).
@@ -951,7 +951,7 @@ export class FishboneRenderer {
       return { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
     }
     const rect = this.rectOfCustom(binding.nodeId);
-    return rect ? edgePoint(rect, (binding.edge ?? "center") as Edge) : null;
+    return rect ? edgePoint(rect, binding.edge ?? "center") : null;
   }
 
   /** Absolute endpoints of an arrow / line element. */
@@ -1629,7 +1629,7 @@ export class FishboneRenderer {
 
   private openTextEditor(initial: string, screenX: number, screenY: number, commit: (value: string) => void): void {
     this.closeTextEditor(false);
-    const editor = document.createElement("textarea");
+    const editor = createEl("textarea");
     editor.className = "ob-bone-text-editor";
     editor.value = initial;
     editor.style.left = `${screenX}px`;
@@ -1739,7 +1739,7 @@ export class FishboneRenderer {
 
   private createNode(node: LayoutNode): HTMLElement {
     if (node.kind === "timeline") {
-      const tick = document.createElement("div");
+      const tick = createDiv();
       tick.className = "ob-bone-spine-tick";
       tick.textContent = node.label;
       tick.style.left = `${node.x}px`;
@@ -1750,7 +1750,7 @@ export class FishboneRenderer {
 
     const isHeading = node.kind === "heading";
     const isFilter = node.kind === "title";
-    const card = document.createElement("div");
+    const card = createDiv();
     card.className = isHeading
       ? "ob-bone-heading ob-bone-heading-fixed"
       : isFilter
@@ -1773,7 +1773,7 @@ export class FishboneRenderer {
       const logoKind = this.model.headingLogo;
       if (logoKind) {
         const logo = HEADING_LOGOS[logoKind];
-        const image = document.createElement("img");
+        const image = createEl("img");
         image.className = "ob-bone-heading-logo";
         image.src = logo.dataUri;
         image.alt = "";
@@ -1784,41 +1784,41 @@ export class FishboneRenderer {
         // adjustable (cardStyles.heading.labelRect) so a long name can be
         // given more room without ever spilling outside the SVG.
         const rect = resolveLabelRect(logo.label, node.cardStyle?.labelRect);
-        const label = document.createElement("div");
+        const label = createDiv();
         label.className = "ob-bone-heading-label";
         label.dataset.baseFontSize = String(node.cardStyle?.fontSize ?? 16);
         label.style.left = `${rect.x * 100}%`;
         label.style.top = `${rect.y * 100}%`;
         label.style.width = `${rect.w * 100}%`;
         label.style.height = `${rect.h * 100}%`;
-        const title = document.createElement("div");
+        const title = createDiv();
         title.className = "ob-bone-heading-title";
         title.textContent = node.label;
-        const summary = document.createElement("div");
+        const summary = createDiv();
         summary.className = "ob-bone-heading-sub";
         summary.textContent = node.summary ?? "";
         label.append(title, summary);
         card.appendChild(label);
       } else {
-        const title = document.createElement("div");
+        const title = createDiv();
         title.className = "ob-bone-heading-title";
         title.textContent = node.label;
         card.appendChild(title);
       }
     } else if (isFilter) {
-      const badge = document.createElement("div");
+      const badge = createDiv();
       badge.className = "ob-bone-filter-badge";
       badge.textContent = "筛选条件";
-      const title = document.createElement("div");
+      const title = createDiv();
       title.className = "ob-bone-card-title";
       title.textContent = node.label;
-      const summary = document.createElement("div");
+      const summary = createDiv();
       summary.className = "ob-bone-card-summary";
       summary.textContent = node.summary ?? "";
       card.append(badge, title, summary);
     } else {
       const titleText = node.summary ? `${node.label} - ${node.summary}` : node.label;
-      const title = document.createElement("div");
+      const title = createDiv();
       title.className = "ob-bone-item-title";
       title.textContent = titleText;
       title.title = titleText;
@@ -1826,7 +1826,7 @@ export class FishboneRenderer {
 
       if (node.sourceNoteId) {
         const path = node.sourceNoteId;
-        const link = document.createElement("a");
+        const link = createEl("a");
         link.className = "ob-bone-item-link internal-link";
         link.textContent = path.replace(/\.md$/i, "");
         link.title = path;
@@ -2004,7 +2004,6 @@ export class FishboneRenderer {
    */
   private startBoneDrag(event: MouseEvent, index: number): void {
     const startX = event.clientX;
-    const startY = event.clientY;
     const scale = this.viewport.zoom;
     const boneNodes = this.model.nodes.filter((node) => node.boneIndex === index);
     if (!boneNodes.length) return;
@@ -2633,7 +2632,7 @@ export class FishboneRenderer {
       const additive = event.shiftKey;
       let moved = false;
       this.marquee?.remove();
-      const box = document.createElement("div");
+      const box = createDiv();
       box.className = "ob-bone-marquee";
       stage.appendChild(box);
       this.marquee = box;

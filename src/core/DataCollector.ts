@@ -70,8 +70,8 @@ export class DataCollector {
       case "manual": {
         let paths: string[] = [];
         try {
-          const parsed = JSON.parse(expression);
-          paths = Array.isArray(parsed) ? parsed.map(String) : [];
+          const parsed: unknown = JSON.parse(expression);
+          paths = Array.isArray(parsed) ? parsed.map((item: unknown) => String(item)) : [];
         } catch {
           paths = expression.split(/[,，\n]/).map((p) => p.trim()).filter(Boolean);
         }

@@ -1,7 +1,7 @@
 /** Browser-only PNG / PDF export — no network, no external service. */
 export class Exporter {
   static async png(container: HTMLElement, filename: string): Promise<boolean> {
-    const canvasEl = container.querySelector(".ob-bone-canvas") as HTMLElement | null;
+    const canvasEl = container.querySelector<HTMLElement>(".ob-bone-canvas");
     if (!canvasEl) return false;
 
     const width = canvasEl.offsetWidth || 3200;
@@ -9,7 +9,7 @@ export class Exporter {
     const clone = canvasEl.cloneNode(true) as HTMLElement;
     this.inlineStyles(canvasEl, clone);
 
-    const wrapper = document.createElement("div");
+    const wrapper = createDiv();
     wrapper.appendChild(clone);
     const xhtml = new XMLSerializer().serializeToString(wrapper);
     const svg =
@@ -28,7 +28,7 @@ export class Exporter {
         image.src = sourceUrl;
       });
 
-      const output = document.createElement("canvas");
+      const output = createEl("canvas");
       output.width = width * 2;
       output.height = height * 2;
       const context = output.getContext("2d");
@@ -50,7 +50,7 @@ export class Exporter {
   }
 
   static pdf(container: HTMLElement, filename: string): boolean {
-    const canvasEl = container.querySelector(".ob-bone-canvas") as HTMLElement | null;
+    const canvasEl = container.querySelector<HTMLElement>(".ob-bone-canvas");
     if (!canvasEl) return false;
 
     const clone = canvasEl.cloneNode(true) as HTMLElement;
@@ -123,7 +123,7 @@ export class Exporter {
   }
 
   private static download(blob: Blob, filename: string): void {
-    const anchor = document.createElement("a");
+    const anchor = createEl("a");
     const url = URL.createObjectURL(blob);
     anchor.href = url;
     anchor.download = filename;

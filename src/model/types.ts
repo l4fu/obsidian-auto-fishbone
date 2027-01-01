@@ -357,7 +357,7 @@ export interface FishboneData {
      * bone length are scaled; card sizes and font sizes never change.
      */
     spread?: number;
-    /** @deprecated Three-tier density from older versions; migrated to `spread`. */
+    /** Legacy three-tier density from older files; only read for migration to `spread`. */
     density?: LayoutDensity;
     /**
      * Uniform scale of the embedded start artwork (0.6–2.5, default 1).
@@ -572,7 +572,7 @@ export interface PluginSettings {
   singleDocMaxChars?: number;
   /** Fishbone length applied to newly generated fishbones (default: 100%). */
   layoutSpread?: number;
-  /** @deprecated Old three-tier default; migrated to `layoutSpread`. */
+  /** Legacy three-tier default; only read once to migrate to `layoutSpread`. */
   layoutDensity?: LayoutDensity;
 }
 

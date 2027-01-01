@@ -15,14 +15,12 @@ import {
   createDefaultGroup,
   emptyLayout,
   normalizeLayout,
-  spreadFromDensity,
   uid,
   type CustomElement,
   type ElementStylePatch,
   type FishboneData,
   type FilterGroup,
   type Item,
-  type LayoutDensity,
   type LayoutModel,
   type LibraryItemSpec,
 } from "../model/types";
@@ -188,15 +186,6 @@ export class FishboneView extends ItemView {
     this.pushUndo();
     this.data.meta.logoScale = next;
     void this.plugin.persistView(this);
-  }
-
-  /** @deprecated Old three-tier entry point; maps onto the continuous slider. */
-  switchDensity(value?: LayoutDensity): void {
-    if (!value) {
-      new Notice("布局密度已改为「鱼骨长度」滑块，请拖动工具栏滑块");
-      return;
-    }
-    this.setSpread(spreadFromDensity(value));
   }
 
   isSingleDoc(): boolean {
@@ -463,7 +452,7 @@ export class FishboneView extends ItemView {
   }
 
   importLibraryFile(): void {
-    const input = document.createElement("input");
+    const input = createEl("input");
     input.type = "file";
     input.accept = ".excalidrawlib,.json,application/json";
     input.multiple = true;
@@ -1292,7 +1281,7 @@ export class FishboneView extends ItemView {
     this.inspectorEl = body.createDiv({ cls: "ob-bone-inspector is-hidden" });
     const model = new LayoutEngine().compute(this.data, this.plugin.settings.showLinkLines);
     this.model = model;
-    const savedViewport = this.data.layout?.viewport as Viewport | undefined;
+    const savedViewport = this.data.layout?.viewport;
     this.renderer = new FishboneRenderer();
     const stage = this.renderer.render(
       this.renderHost,
@@ -1505,7 +1494,7 @@ class BackgroundModal extends Modal {
       .addText((text) => {
         text.setPlaceholder("Auto-Fishbone/bg.png");
         text.setValue(this.draft.image ?? "");
-        (text.inputEl as HTMLInputElement).setAttribute("list", "ob-bone-bg-images");
+        text.inputEl.setAttribute("list", "ob-bone-bg-images");
         text.onChange((value) => (this.draft.image = value.trim() || undefined));
         const list = contentEl.createEl("datalist", { attr: { id: "ob-bone-bg-images" } });
         for (const path of imageFiles) list.createEl("option", { attr: { value: path } });
@@ -1530,7 +1519,6 @@ class BackgroundModal extends Modal {
       .addSlider((slider) => {
         slider.setLimits(0, 100, 5);
         slider.setValue(this.draft.imageOpacity ?? 100);
-        slider.setDynamicTooltip();
         slider.onChange((value) => (this.draft.imageOpacity = value));
       });
 
